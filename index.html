@@ -1,13 +1,316 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Гид по Камасутре</title>
-    <link rel="stylesheet" href="styles.css"> <!-- Подключение стилей, если они есть -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-thumb {
+            background: #c4b5fd;
+            border-radius: 10px;
+        }
+        
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+            background: #a78bfa;
+        }
+    </style>
 </head>
-<body>
-    <div id="root"></div> <!-- Контейнер для вашего React-приложения -->
-    <script src="bundle.js"></script> <!-- Подключение скомпилированного JavaScript, если вы используете Webpack или другой инструмент -->
-</body>
-</html>
+<body class="bg-gradient-to-br from-pink-50 via-purple-50 to-indigo-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const positions = [
+            {
+                id: 1,
+                name: 'Классическая миссионерская',
+                category: 'Классика',
+                difficulty: 'beginner',
+                description: 'Одна из самых традиционных и комфортных поз. Партнер сверху, партнерша снизу лицом к лицу.',
+                instructions: [
+                    'Партнерша ложится на спину, ноги слегка разведены',
+                    'Партнер располагается сверху, опираясь на локти или руки',
+                    'Партнер входит медленно, контролируя глубину',
+                    'Можно варьировать угол, поднимая или сгибая ноги партнерши',
+                    'Поддерживайте зрительный контакт для усиления близости'
+                ],
+                benefits: ['Интимный зрительный контакт', 'Минимальная нагрузка на спину', 'Подходит для новичков', 'Легко контролировать темп'],
+                contraindications: ['Давление на живот партнерши', 'Может быть неудобна при большой разнице в весе'],
+                tips: 'Подложите подушку под поясницу партнерши для лучшего комфорта и угла. Партнер может опираться на предплечья для снижения давления.',
+                physicalRequirements: ['Минимальная гибкость', 'Базовая выносливость'],
+                partnerCharacteristics: ['similar_height', 'similar_weight', 'two_partners']
+            },
+            {
+                id: 2,
+                name: 'Наездница',
+                category: 'Активная партнерша',
+                difficulty: 'beginner',
+                description: 'Партнерша сверху, полный контроль над темпом и глубиной. Партнер лежит на спине.',
+                instructions: [
+                    'Партнер ложится на спину, руки свободны для ласк',
+                    'Партнерша садится сверху лицом к партнеру',
+                    'Партнерша контролирует глубину, медленно опускаясь',
+                    'Можно двигаться вверх-вниз или круговыми движениями',
+                    'Партнер может придерживать бедра для помощи и стабильности'
+                ],
+                benefits: ['Полный контроль для партнерши', 'Снижает нагрузку на спину партнера', 'Легкий доступ к стимуляции', 'Отличный визуальный контакт'],
+                contraindications: ['Нагрузка на колени и бедра партнерши', 'Требует выносливости ног'],
+                tips: 'Партнер может поддерживать бедра партнерши для снижения нагрузки. Попробуйте наклониться вперед или назад для разных углов.',
+                physicalRequirements: ['Сила ног', 'Базовая выносливость', 'Баланс'],
+                partnerCharacteristics: ['similar_height', 'similar_weight', 'lighter_partner_top', 'two_partners']
+            },
+            {
+                id: 3,
+                name: 'Догги стайл',
+                category: 'Сзади',
+                difficulty: 'beginner',
+                description: 'Партнерша на четвереньках, партнер сзади на коленях.',
+                instructions: [
+                    'Партнерша встает на четвереньки, спина прямая или слегка прогнутая',
+                    'Партнер встает на колени сзади',
+                    'Партнер придерживает бедра партнерши для стабильности',
+                    'Начинайте медленно, постепенно находя комфортный ритм',
+                    'Можно варьировать высоту и угол для лучших ощущений'
+                ],
+                benefits: ['Глубокое проникновение', 'Снижает давление на живот', 'Удобна во время беременности', 'Легкий доступ для дополнительной стимуляции'],
+                contraindications: ['Нагрузка на запястья и колени', 'Может быть некомфортна при проблемах с коленями'],
+                tips: 'Используйте подушки под колени для дополнительной поддержки. Партнерша может опуститься на предплечья для смены угла.',
+                physicalRequirements: ['Стабильность запястий', 'Гибкость коленей'],
+                partnerCharacteristics: ['any_height', 'any_weight', 'two_partners']
+            },
+            {
+                id: 4,
+                name: 'Ложки',
+                category: 'Боковые',
+                difficulty: 'beginner',
+                description: 'Оба партнера лежат на боку, партнер обнимает партнершу сзади.',
+                instructions: [
+                    'Оба партнера ложатся на бок в одном направлении',
+                    'Партнерша впереди, партнер обнимает ее сзади',
+                    'Партнерша может слегка согнуть ноги для лучшего доступа',
+                    'Партнер входит медленно под удобным углом',
+                    'Двигайтесь синхронно, наслаждаясь близостью и расслаблением'
+                ],
+                benefits: ['Максимальный комфорт', 'Идеальна для утреннего секса', 'Отлично подходит при беременности', 'Минимальная нагрузка на все части тела', 'Интимные объятия'],
+                contraindications: ['Ограниченная глубина проникновения', 'Меньше динамики'],
+                tips: 'Подложите подушку между ног партнерши для лучшего угла доступа. Идеальна для медленного и нежного секса.',
+                physicalRequirements: ['Практически отсутствуют'],
+                partnerCharacteristics: ['similar_height', 'any_weight', 'two_partners']
+            },
+            {
+                id: 5,
+                name: 'Обратная наездница',
+                category: 'Активная партнерша',
+                difficulty: 'intermediate',
+                description: 'Партнерша сверху, но лицом к ногам партнера. Дает новый угол стимуляции.',
+                instructions: [
+                    'Партнер ложится на спину',
+                    'Партнерша садится сверху, развернувшись спиной к лицу партнера',
+                    'Партнерша опирается руками на ноги или бедра партнера',
+                    'Медленно опускается, контролируя глубину',
+                    'Двигается вверх-вниз или качается взад-вперед'
+                ],
+                benefits: ['Уникальный угол стимуляции', 'Визуальное возбуждение для партнера', 'Контроль у партнерши', 'Новые ощущения для обоих'],
+                contraindications: ['Нагрузка на ноги партнерши', 'Требует координации', 'Может быть некомфортно для партнера'],
+                tips: 'Партнерша может опираться руками на ноги партнера для дополнительной поддержки. Начинайте медленно для привыкания.',
+                physicalRequirements: ['Хорошая координация', 'Сила ног', 'Базовая гибкость'],
+                partnerCharacteristics: ['any_height', 'lighter_partner_top', 'two_partners']
+            }
+        ];
+
+        const healthLimitations = [
+            { id: 'back_pain', label: 'Боли в спине', affectedPositions: [3, 7, 9, 10, 11, 16, 20, 23, 30] },
+            { id: 'knee_issues', label: 'Проблемы с коленями', affectedPositions: [2, 3, 5, 6, 8, 13, 14, 15] },
+            { id: 'wrist_pain', label: 'Боли в запястьях', affectedPositions: [3, 9, 10, 11, 30] },
+            { id: 'low_flexibility', label: 'Низкая гибкость', affectedPositions: [6, 8, 9, 10, 11, 15, 20, 22, 28, 30] },
+            { id: 'pregnancy', label: 'Беременность', affectedPositions: [1, 9, 10, 11, 20, 21, 30] }
+        ];
+
+        const partnerFilters = [
+            { id: 'similar_height', label: 'Одинаковый рост', category: 'height' },
+            { id: 'tall_partner', label: 'Высокий партнер', category: 'height' },
+            { id: 'short_partner', label: 'Низкий партнер', category: 'height' },
+            { id: 'any_height', label: 'Любой рост', category: 'height' },
+            { id: 'similar_weight', label: 'Схожий вес', category: 'weight' },
+            { id: 'lighter_partner_top', label: 'Легкий партнер сверху', category: 'weight' },
+            { id: 'lighter_partner_bottom', label: 'Легкий партнер снизу', category: 'weight' },
+            { id: 'any_weight', label: 'Любой вес', category: 'weight' },
+            { id: 'strong_partner', label: 'Сильный партнер', category: 'weight' },
+            { id: 'weight_limit', label: 'Ограничение по весу', category: 'weight' },
+            { id: 'two_partners', label: 'Два партнера', category: 'count' },
+            { id: 'multiple_partners', label: 'Несколько партнеров (3+)', category: 'count' }
+        ];
+
+        function KamasutraApp() {
+            const [selectedLimitations, setSelectedLimitations] = useState([]);
+            const [selectedDifficulty, setSelectedDifficulty] = useState(['beginner', 'intermediate', 'advanced']);
+            const [selectedCategories, setSelectedCategories] = useState([]);
+            const [selectedPartnerFilters, setSelectedPartnerFilters] = useState([]);
+            const [selectedPosition, setSelectedPosition] = useState(null);
+            const [isModalOpen, setIsModalOpen] = useState(false);
+            const [favorites, setFavorites] = useState([]);
+            const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
+
+            const categories = Array.from(new Set(positions.map(p => p.category)));
+
+            useEffect(() => {
+                try {
+                    const saved = localStorage.getItem('kamasutra_preferences');
+                    if (saved) {
+                        const { limitations, difficulty, categories, partnerFilters, favorites: savedFavorites } = JSON.parse(saved);
+                        setSelectedLimitations(limitations || []);
+                        setSelectedDifficulty(difficulty || ['beginner', 'intermediate', 'advanced']);
+                        setSelectedCategories(categories || []);
+                        setSelectedPartnerFilters(partnerFilters || []);
+                        setFavorites(savedFavorites || []);
+                    }
+                } catch (error) {
+                    console.error('Error reading from localStorage:', error);
+                }
+            }, []);
+
+            useEffect(() => {
+                localStorage.setItem('kamasutra_preferences', JSON.stringify({
+                    limitations: selectedLimitations,
+                    difficulty: selectedDifficulty,
+                    categories: selectedCategories,
+                    partnerFilters: selectedPartnerFilters,
+                    favorites
+                }));
+            }, [selectedLimitations, selectedDifficulty, selectedCategories, selectedPartnerFilters, favorites]);
+
+            const toggleLimitation = (id) => {
+                setSelectedLimitations(prev => 
+                    prev.includes(id) ? prev.filter(l => l !== id) : [...prev, id]
+                );
+            };
+
+            const toggleDifficulty = (diff) => {
+                setSelectedDifficulty(prev => 
+                    prev.includes(diff) ? prev.filter(d => d !== diff) : [...prev, diff]
+                );
+            };
+
+            const toggleCategory = (cat) => {
+                setSelectedCategories(prev => 
+                    prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat]
+                );
+            };
+
+            const togglePartnerFilter = (filter) => {
+                setSelectedPartnerFilters(prev => 
+                    prev.includes(filter) ? prev.filter(f => f !== filter) : [...prev, filter]
+                );
+            };
+
+            const toggleFavorite = (id) => {
+                setFavorites(prev => 
+                    prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]
+                );
+            };
+
+            const filteredPositions = positions.filter(position => {
+                if (showFavoritesOnly && !favorites.includes(position.id)) {
+                    return false;
+                }
+
+                const limitationMatch = selectedLimitations.every(limitation => {
+                    const limitationObj = healthLimitations.find(l => l.id === limitation);
+                    return !limitationObj?.affectedPositions.includes(position.id);
+                });
+
+                const difficultyMatch = selectedDifficulty.includes(position.difficulty);
+                
+                const categoryMatch = selectedCategories.length === 0 || selectedCategories.includes(position.category);
+
+                const partnerMatch = selectedPartnerFilters.length === 0 || 
+                    selectedPartnerFilters.some(filter => position.partnerCharacteristics.includes(filter));
+
+                return limitationMatch && difficultyMatch && categoryMatch && partnerMatch;
+            });
+
+            const openModal = (position) => {
+                setSelectedPosition(position);
+                setIsModalOpen(true);
+            };
+
+            const closeModal = () => {
+                setIsModalOpen(false);
+                setSelectedPosition(null);
+            };
+
+            const getDifficultyColor = (difficulty) => {
+                switch(difficulty) {
+                    case 'beginner': return 'bg-green-100 text-green-800';
+                    case 'intermediate': return 'bg-yellow-100 text-yellow-800';
+                    case 'advanced': return 'bg-red-100 text-red-800';
+                    default: return 'bg-gray-100 text-gray-800';
+                }
+            };
+
+            const getDifficultyLabel = (difficulty) => {
+                switch(difficulty) {
+                    case 'beginner': return 'Начальный';
+                    case 'intermediate': return 'Средний';
+                    case 'advanced': return 'Продвинутый';
+                    default: return difficulty;
+                }
+            };
+
+            const heightFilters = partnerFilters.filter(f => f.category === 'height');
+            const weightFilters = partnerFilters.filter(f => f.category === 'weight');
+            const countFilters = partnerFilters.filter(f => f.category === 'count');
+
+            return React.createElement('div', { className: 'min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-indigo-50' },
+                React.createElement('div', { className: 'container mx-auto px-4 py-8' },
+                    React.createElement('header', { className: 'text-center mb-8' },
+                        React.createElement('h1', { className: 'text-4xl font-bold text-purple-900 mb-2' }, 'Гид по Камасутре'),
+                        React.createElement('p', { className: 'text-lg text-purple-700' }, 'Подбор поз с учетом ваших особенностей здоровья и характеристик партнеров')
+                    ),
+
+                    React.createElement('div', { className: 'grid grid-cols-1 lg:grid-cols-4 gap-6' },
+                        React.createElement('aside', { className: 'lg:col-span-1 bg-white rounded-xl shadow-lg p-6 h-fit' },
+                            React.createElement('div', { className: 'mb-6' },
+                                React.createElement('h2', { className: 'text-xl font-semibold text-purple-900 mb-4' }, 'Ограничения по здоровью'),
+                                React.createElement('div', { className: 'space-y-2 max-h-64 overflow-y-auto scrollbar-thin' },
+                                    healthLimitations.map(limitation => 
+                                        React.createElement('label', { 
+                                            key: limitation.id, 
+                                            className: 'flex items-center space-x-3 cursor-pointer' 
+                                        },
+                                            React.createElement('input', {
+                                                type: 'checkbox',
+                                                checked: selectedLimitations.includes(limitation.id),
+                                                onChange: () => toggleLimitation(limitation.id),
+                                                className: 'w-4 h-4 text-purple-600 rounded focus:ring-purple-500'
+                                            }),
+                                            React.createElement('span', { className: 'text-sm text-gray-700' }, limitation.label)
+                                        )
+                                    )
+                                )
+                            ),
+
+                            React.createElement('div', { className: 'mb-6 border-t pt-6' },
+                                React.createElement('h2', { className: 'text-xl font-semibold text-purple-900 mb-4' }, 'Уровень сложности'),
+                                React.createElement('div', { className: '
